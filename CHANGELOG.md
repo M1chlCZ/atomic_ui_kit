@@ -1,3 +1,12 @@
+## 0.4.0
+
+- Added `AtomicDialog`, a neumorphic dialog with a title, message, content,
+  icon and action row, plus `showAtomicDialog`.
+- Added `AtomicDialogAction` for filled primary and error-colored destructive
+  actions.
+- Added `AtomicSheet`, a bottom sheet surface with a drag handle, title,
+  trailing widget and scrollable child, plus `showAtomicSheet`.
+
 ## 0.3.0
 
 - Require Flutter 3.47 and Dart 3.13.

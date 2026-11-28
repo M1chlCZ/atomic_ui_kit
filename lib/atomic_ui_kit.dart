@@ -1,12 +1,14 @@
 /// A small kit of domain-free Flutter widgets: neumorphic buttons, cards,
 /// progress bars and containers, text fields, segmented controls, pressable
 /// wrappers, gradient text, dropdown menu icon, percent and time range
-/// switches, and badges.
+/// switches, badges, dialogs, and bottom sheets.
 library;
 
 export 'src/animated_list_item.dart';
 export 'src/app_flat_button.dart';
+export 'src/atomic_dialog.dart';
 export 'src/atomic_segmented_control.dart';
+export 'src/atomic_sheet.dart';
 export 'src/atomic_text_field.dart';
 export 'src/atomic_theme.dart';
 export 'src/dropdown_menu_icon.dart';

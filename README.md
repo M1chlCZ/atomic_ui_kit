@@ -26,6 +26,8 @@ or platform plugins.
 | `PercentSwitch` | Row of 25 %, 50 %, 75 %, and MAX options. |
 | `TimeRangeSwitch` | Row of 1Y, 1M, 1W, and 1D options. |
 | `PriceBadge` | Price change badge: green for a positive change, red for a negative change. |
+| `AtomicDialog` | Neumorphic modal dialog with a title, message, content, and actions. |
+| `AtomicSheet` | Bottom sheet surface with a drag handle, a title, and a scrollable child. |
 | `slideUpRoute` | `Route` that slides a page up from the bottom of the screen. |
 
 ## Install
@@ -205,6 +207,69 @@ PressableScale(
 
 The wrapper is a gesture target, so wrap content that does not handle taps
 itself. When the platform asks for reduced motion, the child does not scale.
+
+## AtomicDialog
+
+`AtomicDialog` is a neumorphic dialog with a title, a message, and an action
+row:
+
+```dart
+final confirmed = await showAtomicDialog<bool>(
+  context: context,
+  child: AtomicDialog(
+    icon: const Icon(Icons.delete_outline),
+    title: 'Delete this part?',
+    message: 'The preview is rebuilt afterwards.',
+    actions: [
+      AtomicDialogAction(
+        label: 'Cancel',
+        onPressed: () => Navigator.of(context).pop(false),
+      ),
+      AtomicDialogAction(
+        label: 'Delete',
+        isPrimary: true,
+        isDestructive: true,
+        onPressed: () => Navigator.of(context).pop(true),
+      ),
+    ],
+  ),
+);
+```
+
+`showAtomicDialog` accepts the same barrier options as `showDialog`. The dialog
+caps its width at `maxWidth` and scrolls when the content is taller than the
+screen. A primary action is filled; a destructive action uses the error color.
+The dialog radius is twice the resolved theme radius.
+
+## AtomicSheet
+
+`AtomicSheet` is the surface of a modal bottom sheet. It paints the top rounded
+corners, a drag handle, an optional title and trailing widget, and a scrollable
+child:
+
+```dart
+final size = await showAtomicSheet<String>(
+  context: context,
+  child: AtomicSheet(
+    title: 'Material',
+    child: ListView(
+      shrinkWrap: true,
+      children: [
+        for (final option in options)
+          ListTile(
+            title: Text(option),
+            onTap: () => Navigator.of(context).pop(option),
+          ),
+      ],
+    ),
+  ),
+);
+```
+
+The sheet keeps `maxHeightFactor` of the screen height, defaults to 90 %, and
+passes `isDismissible`, `enableDrag`, `isScrollControlled`, and `useSafeArea` to
+`showModalBottomSheet`. Set `scrollable` to `false` when the child sizes
+itself.
 
 ## Platforms
 
