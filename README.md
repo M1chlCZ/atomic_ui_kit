@@ -14,7 +14,8 @@ or platform plugins.
 | `NeumorphicCard` | Neumorphic card with padding around its child. |
 | `NeumorphicProgress` | Linear progress bar with the neu shadows. |
 | `NeuTheme` | `ThemeExtension` with the shared neu shadows, background color, and radius. |
-| `AtomicTheme` | `ThemeExtension` with the base color, shadow colors, depth, and radius. |
+| `AtomicTheme` | `ThemeExtension` with the base color, shadow colors, depth, radius, and motion. |
+| `AtomicMotion` | Durations and curves shared by the animated widgets. |
 | `AtomicTextField` | Inset neumorphic text field with a label, hint, error text, and icons. |
 | `AtomicSegmentedControl` | Animated pill selector with keyboard and semantics support. |
 | `PressableScale` | Scales its child down while pressed. |
@@ -122,8 +123,41 @@ MaterialApp(
 );
 ```
 
-Pass a `baseColor`, `lightShadow`, `darkShadow`, `depth`, or `radius` to adjust
-a preset.
+Pass a `baseColor`, `lightShadow`, `darkShadow`, `depth`, `radius`, or
+`motion` to adjust a preset.
+
+### Motion
+
+`AtomicTheme.motion` carries the timing of the animated widgets.
+`AtomicMotion` defines the `fast`, `normal`, and `slow` durations and the
+`standard` and `emphasized` curves:
+
+```dart
+MaterialApp(
+  theme: ThemeData(
+    extensions: const [
+      AtomicTheme(
+        motion: AtomicMotion(
+          fast: Duration(milliseconds: 100),
+          normal: Duration(milliseconds: 220),
+          slow: Duration(milliseconds: 380),
+        ),
+      ),
+    ],
+  ),
+  home: const NeumorphicCard(child: Text('Quick theme')),
+);
+```
+
+`fast` drives press and focus feedback, `normal` drives selection changes,
+menus, and fades, and `slow` drives entrances and route transitions. The
+widgets use the `standard` curve by default. `PressableScale`,
+`AtomicSegmentedControl`, and `AtomicTextField` shorten their durations to
+zero when the platform asks for reduced motion; every animation still settles
+on the same final values.
+
+`AtomicMotion.resolve(context, duration)` applies that reduced-motion rule to
+a duration, so custom widgets can follow the same tokens.
 
 ## NeumorphicCard
 

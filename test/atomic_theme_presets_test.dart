@@ -27,6 +27,15 @@ void main() {
       expect(theme.lightShadow, isNot(AtomicTheme.light().lightShadow));
       expect(theme.lightShadow!.computeLuminance(), greaterThan(0.5));
     });
+
+    test('carries the default motion tokens', () {
+      expect(AtomicTheme.light().motion, const AtomicMotion());
+    });
+
+    test('passes custom motion through', () {
+      const motion = AtomicMotion(fast: Duration(milliseconds: 50));
+      expect(AtomicTheme.light(motion: motion).motion, motion);
+    });
   });
 
   group('AtomicTheme.dark', () {
@@ -48,6 +57,15 @@ void main() {
       expect(theme.depth, 2);
       expect(theme.radius, 24);
       expect(theme.buildShadows().first.blurRadius, 8);
+    });
+
+    test('carries the default motion tokens', () {
+      expect(AtomicTheme.dark().motion, const AtomicMotion());
+    });
+
+    test('passes custom motion through', () {
+      const motion = AtomicMotion(slow: Duration(milliseconds: 500));
+      expect(AtomicTheme.dark(motion: motion).motion, motion);
     });
   });
 }

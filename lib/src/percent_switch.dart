@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'atomic_theme.dart';
+
 /// A row of buttons that reports the selected stake percentage.
 ///
 /// The options are 25 %, 50 %, 75 % and MAX; the selected option is drawn
@@ -28,7 +30,6 @@ class PercentSwitch extends StatefulWidget {
 class PercentSwitchState extends State<PercentSwitch> {
   static const int _inactive = 5;
   var _active = _inactive;
-  final _duration = const Duration(milliseconds: 300);
   Timer? _pendingSelection;
   var _selectionGeneration = 0;
 
@@ -61,7 +62,8 @@ class PercentSwitchState extends State<PercentSwitch> {
     _selectionGeneration++;
     final generation = _selectionGeneration;
     _pendingSelection?.cancel();
-    _pendingSelection = Timer(_duration, () {
+    final duration = AtomicTheme.of(context).motion.normal;
+    _pendingSelection = Timer(duration, () {
       if (!mounted || generation != _selectionGeneration) {
         return;
       }
@@ -74,6 +76,8 @@ class PercentSwitchState extends State<PercentSwitch> {
   @override
   Widget build(BuildContext context) {
     final width = widget.width ?? MediaQuery.of(context).size.width * 0.23;
+    final motion = AtomicTheme.of(context).motion;
+    final duration = motion.normal;
     return SizedBox(
       width: width * 4,
       child: Row(
@@ -82,7 +86,8 @@ class PercentSwitchState extends State<PercentSwitch> {
             width: width,
             child: AnimatedOpacity(
               opacity: _active == 4 ? 1.0 : 0.4,
-              duration: _duration,
+              duration: duration,
+              curve: motion.standard,
               child: TextButton(
                 onPressed: () => _select(0.25, 4),
                 child: FittedBox(
@@ -100,7 +105,8 @@ class PercentSwitchState extends State<PercentSwitch> {
             width: width,
             child: AnimatedOpacity(
               opacity: _active == 3 ? 1.0 : 0.4,
-              duration: _duration,
+              duration: duration,
+              curve: motion.standard,
               child: TextButton(
                 onPressed: () => _select(0.5, 3),
                 child: FittedBox(
@@ -118,7 +124,8 @@ class PercentSwitchState extends State<PercentSwitch> {
             width: width,
             child: AnimatedOpacity(
               opacity: _active == 2 ? 1.0 : 0.4,
-              duration: _duration,
+              duration: duration,
+              curve: motion.standard,
               child: TextButton(
                 onPressed: () => _select(0.75, 2),
                 child: FittedBox(
@@ -136,7 +143,8 @@ class PercentSwitchState extends State<PercentSwitch> {
             width: width,
             child: AnimatedOpacity(
               opacity: _active == 1 ? 1.0 : 0.4,
-              duration: _duration,
+              duration: duration,
+              curve: motion.standard,
               child: TextButton(
                 onPressed: () => _select(1.0, 1),
                 child: FittedBox(

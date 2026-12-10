@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'atomic_theme.dart';
+
 /// A button that opens a dropdown menu in an overlay and reports the selected
 /// item.
 class DropdownMenuIcon<T> extends StatefulWidget {
@@ -71,24 +73,28 @@ class _DropdownMenuIconState<T> extends State<DropdownMenuIcon<T>>
   bool _isClosing = false;
   int _currentIndex = -1;
   late final AnimationController _animationController;
-  late final Animation<double> _expandAnimation;
-  late final Animation<double> _rotateAnimation;
+  late Animation<double> _expandAnimation;
+  late Animation<double> _rotateAnimation;
 
   @override
   void initState() {
     super.initState();
 
     _currentIndex = widget.currentIndex;
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
+    _animationController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = AtomicTheme.of(context).motion;
+    _animationController.duration = motion.normal;
     _expandAnimation = CurvedAnimation(
       parent: _animationController,
-      curve: Curves.easeInOut,
+      curve: motion.standard,
     );
     _rotateAnimation = Tween(begin: 0.0, end: 0.5).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _animationController, curve: motion.standard),
     );
   }
 

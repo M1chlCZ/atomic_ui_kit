@@ -135,9 +135,8 @@ class _AtomicSegmentedControlState<T> extends State<AtomicSegmentedControl<T>> {
         atomicTheme.baseColor ??
         theme.canvasColor;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 220);
+    final motion = atomicTheme.motion;
+    final duration = reduceMotion ? Duration.zero : motion.normal;
     final count = widget.segments.length;
     final selectedIndex = _selectedIndex;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
@@ -159,7 +158,7 @@ class _AtomicSegmentedControlState<T> extends State<AtomicSegmentedControl<T>> {
             child: AnimatedAlign(
               alignment: alignment,
               duration: duration,
-              curve: Curves.easeOutCubic,
+              curve: motion.standard,
               child: FractionallySizedBox(
                 widthFactor: 1 / count,
                 heightFactor: 1,

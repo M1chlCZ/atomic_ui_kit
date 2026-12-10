@@ -4,6 +4,110 @@ import 'neu_theme.dart';
 
 const Object _unset = Object();
 
+/// Durations and curves shared by the animated widgets of this package.
+///
+/// Register the values on [AtomicTheme.motion] to restyle the timing of the
+/// widgets in the subtree. The animated widgets shorten their durations to
+/// zero when the platform asks for reduced motion.
+@immutable
+class AtomicMotion {
+  /// Creates an [AtomicMotion].
+  const AtomicMotion({
+    this.fast = defaultFast,
+    this.normal = defaultNormal,
+    this.slow = defaultSlow,
+    this.standard = defaultStandard,
+    this.emphasized = defaultEmphasized,
+  });
+
+  /// Default duration of short interactions such as a press.
+  static const Duration defaultFast = Duration(milliseconds: 120);
+
+  /// Default duration of standard transitions such as a selection change.
+  static const Duration defaultNormal = Duration(milliseconds: 200);
+
+  /// Default duration of larger transitions such as an entrance.
+  static const Duration defaultSlow = Duration(milliseconds: 400);
+
+  /// Default curve of standard transitions.
+  static const Curve defaultStandard = Curves.easeOutCubic;
+
+  /// Default curve of emphasized transitions.
+  static const Curve defaultEmphasized = Curves.easeInOutCubicEmphasized;
+
+  /// Duration of short interactions such as a press.
+  final Duration fast;
+
+  /// Duration of standard transitions such as a selection change.
+  final Duration normal;
+
+  /// Duration of larger transitions such as an entrance.
+  final Duration slow;
+
+  /// Curve of standard transitions.
+  final Curve standard;
+
+  /// Curve of emphasized transitions.
+  final Curve emphasized;
+
+  /// Returns [duration], or [Duration.zero] when the platform asks for
+  /// reduced motion.
+  static Duration resolve(BuildContext context, Duration duration) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return reduceMotion ? Duration.zero : duration;
+  }
+
+  /// Creates a copy with the given values replaced.
+  AtomicMotion copyWith({
+    Duration? fast,
+    Duration? normal,
+    Duration? slow,
+    Curve? standard,
+    Curve? emphasized,
+  }) {
+    return AtomicMotion(
+      fast: fast ?? this.fast,
+      normal: normal ?? this.normal,
+      slow: slow ?? this.slow,
+      standard: standard ?? this.standard,
+      emphasized: emphasized ?? this.emphasized,
+    );
+  }
+
+  /// Interpolates the durations and picks the nearer curve preset.
+  AtomicMotion lerp(AtomicMotion other, double t) {
+    if (t <= 0) {
+      return this;
+    }
+    if (t >= 1) {
+      return other;
+    }
+    return AtomicMotion(
+      fast: _lerpDuration(fast, other.fast, t),
+      normal: _lerpDuration(normal, other.normal, t),
+      slow: _lerpDuration(slow, other.slow, t),
+      standard: t < 0.5 ? standard : other.standard,
+      emphasized: t < 0.5 ? emphasized : other.emphasized,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    return other is AtomicMotion &&
+        other.fast == fast &&
+        other.normal == normal &&
+        other.slow == slow &&
+        other.standard == standard &&
+        other.emphasized == emphasized;
+  }
+
+  @override
+  int get hashCode => Object.hash(fast, normal, slow, standard, emphasized);
+}
+
 /// Theme values shared by the widgets of this package.
 ///
 /// Register the extension on a [ThemeData] to restyle the widgets in the
@@ -37,6 +141,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
     this.darkShadow,
     this.depth = defaultDepth,
     this.radius = defaultRadius,
+    this.motion = const AtomicMotion(),
   });
 
   /// Creates a light neumorphic theme.
@@ -51,6 +156,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
     Color? darkShadow,
     double depth = defaultDepth,
     double radius = 16,
+    AtomicMotion motion = const AtomicMotion(),
   }) {
     return AtomicTheme(
       baseColor: baseColor,
@@ -61,6 +167,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
           _mixShadow(baseColor, const Color(0xFF1B2030), 0.62, 0.32),
       depth: depth,
       radius: radius,
+      motion: motion,
     );
   }
 
@@ -75,6 +182,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
     Color? darkShadow,
     double depth = defaultDepth,
     double radius = 16,
+    AtomicMotion motion = const AtomicMotion(),
   }) {
     return AtomicTheme(
       baseColor: baseColor,
@@ -83,6 +191,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
       darkShadow: darkShadow ?? _mixShadow(baseColor, Colors.black, 0.62, 0.55),
       depth: depth,
       radius: radius,
+      motion: motion,
     );
   }
 
@@ -121,6 +230,9 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
 
   /// Border radius of the widgets.
   final double radius;
+
+  /// Durations and curves used by the animated widgets.
+  final AtomicMotion motion;
 
   /// Returns the [AtomicTheme] of [context].
   ///
@@ -177,6 +289,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
     Object? darkShadow = _unset,
     double? depth,
     double? radius,
+    AtomicMotion? motion,
   }) {
     return AtomicTheme(
       baseColor: identical(baseColor, _unset)
@@ -190,6 +303,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
           : darkShadow as Color?,
       depth: depth ?? this.depth,
       radius: radius ?? this.radius,
+      motion: motion ?? this.motion,
     );
   }
 
@@ -204,6 +318,7 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
       darkShadow: Color.lerp(darkShadow, other.darkShadow, t),
       depth: depth + (other.depth - depth) * t,
       radius: radius + (other.radius - radius) * t,
+      motion: motion.lerp(other.motion, t),
     );
   }
 
@@ -217,12 +332,20 @@ class AtomicTheme extends ThemeExtension<AtomicTheme> {
         other.lightShadow == lightShadow &&
         other.darkShadow == darkShadow &&
         other.depth == depth &&
-        other.radius == radius;
+        other.radius == radius &&
+        other.motion == motion;
   }
 
   @override
   int get hashCode =>
-      Object.hash(baseColor, lightShadow, darkShadow, depth, radius);
+      Object.hash(baseColor, lightShadow, darkShadow, depth, radius, motion);
+}
+
+Duration _lerpDuration(Duration a, Duration b, double t) {
+  return Duration(
+    microseconds: (a.inMicroseconds + (b.inMicroseconds - a.inMicroseconds) * t)
+        .round(),
+  );
 }
 
 Color _mixShadow(Color base, Color target, double amount, double alpha) {

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'atomic_theme.dart';
+
 /// A time range offered by a [TimeRangeSwitch].
 enum TimeRangeSwitchValue {
   /// The last day.
@@ -37,7 +39,6 @@ class TimeRangeSwitch extends StatefulWidget {
 
 class _TimeRangeSwitchState extends State<TimeRangeSwitch> {
   var _active = 1;
-  final _duration = const Duration(milliseconds: 300);
 
   TextStyle _labelStyle(BuildContext context, int index) {
     final baseStyle =
@@ -53,6 +54,8 @@ class _TimeRangeSwitchState extends State<TimeRangeSwitch> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width * 0.22;
+    final motion = AtomicTheme.of(context).motion;
+    final duration = motion.normal;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -60,7 +63,8 @@ class _TimeRangeSwitchState extends State<TimeRangeSwitch> {
           width: width,
           child: AnimatedOpacity(
             opacity: _active == 4 ? 1.0 : 0.4,
-            duration: _duration,
+            duration: duration,
+            curve: motion.standard,
             child: TextButton(
               onPressed: () => _select(TimeRangeSwitchValue.year, 4),
               child: FittedBox(
@@ -74,7 +78,8 @@ class _TimeRangeSwitchState extends State<TimeRangeSwitch> {
           width: width,
           child: AnimatedOpacity(
             opacity: _active == 3 ? 1.0 : 0.4,
-            duration: _duration,
+            duration: duration,
+            curve: motion.standard,
             child: TextButton(
               onPressed: () => _select(TimeRangeSwitchValue.month, 3),
               child: FittedBox(
@@ -88,7 +93,8 @@ class _TimeRangeSwitchState extends State<TimeRangeSwitch> {
           width: width,
           child: AnimatedOpacity(
             opacity: _active == 2 ? 1.0 : 0.4,
-            duration: _duration,
+            duration: duration,
+            curve: motion.standard,
             child: TextButton(
               onPressed: () => _select(TimeRangeSwitchValue.week, 2),
               child: FittedBox(
@@ -102,7 +108,8 @@ class _TimeRangeSwitchState extends State<TimeRangeSwitch> {
           width: width,
           child: AnimatedOpacity(
             opacity: _active == 1 ? 1.0 : 0.4,
-            duration: _duration,
+            duration: duration,
+            curve: motion.standard,
             child: TextButton(
               onPressed: () => _select(TimeRangeSwitchValue.day, 1),
               child: FittedBox(

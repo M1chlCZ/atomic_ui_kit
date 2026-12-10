@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
+import 'atomic_theme.dart';
+
 /// A list item that scales and tilts into place when it is first built.
 class AnimatedListItem extends StatefulWidget {
   /// Creates an [AnimatedListItem] wrapping [child].
@@ -41,15 +43,22 @@ class AnimatedListItem extends StatefulWidget {
 class _AnimatedListItemState extends State<AnimatedListItem>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final AnimationController animationController;
-  late final Animation<double> scaleAnimation;
-  late final Animation<double> perspectiveAnimation;
-  late final Animation<AlignmentGeometry> alignmentAnimation;
+  late Animation<double> scaleAnimation;
+  late Animation<double> perspectiveAnimation;
+  late Animation<AlignmentGeometry> alignmentAnimation;
+  var _started = false;
 
   static const double perspectiveValue = 0.005;
 
   @override
   void initState() {
     super.initState();
+    animationController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     final int perspectiveDirectionMultiplier =
         widget.scrollDirection == ScrollDirection.forward ? -1 : 1;
 
@@ -58,15 +67,13 @@ class _AnimatedListItemState extends State<AnimatedListItem>
         ? Alignment.bottomCenter
         : Alignment.topCenter;
 
-    animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    )..forward();
+    final motion = AtomicTheme.of(context).motion;
+    animationController.duration = motion.slow;
 
     scaleAnimation = Tween<double>(begin: 0.7, end: 1).animate(
       CurvedAnimation(
         parent: animationController,
-        curve: const Interval(0, 0.5, curve: Curves.easeOut),
+        curve: Interval(0, 0.5, curve: motion.standard),
       ),
     );
 
@@ -77,7 +84,7 @@ class _AnimatedListItemState extends State<AnimatedListItem>
         ).animate(
           CurvedAnimation(
             parent: animationController,
-            curve: const Interval(0, 1, curve: Curves.easeOut),
+            curve: Interval(0, 1, curve: motion.standard),
           ),
         );
 
@@ -88,9 +95,14 @@ class _AnimatedListItemState extends State<AnimatedListItem>
         ).animate(
           CurvedAnimation(
             parent: animationController,
-            curve: const Interval(0, 1, curve: Curves.easeOut),
+            curve: Interval(0, 1, curve: motion.standard),
           ),
         );
+
+    if (!_started) {
+      _started = true;
+      animationController.forward();
+    }
   }
 
   @override

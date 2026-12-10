@@ -1,3 +1,13 @@
+## 0.5.0
+
+- Added `AtomicMotion`, the shared durations (`fast`, `normal`, `slow`) and
+  curves (`standard`, `emphasized`) of the animated widgets, and the
+  `AtomicTheme.motion` field with `AtomicTheme.light` and `AtomicTheme.dark`
+  presets that carry it.
+- The animated widgets now read their durations and curves from the ambient
+  `AtomicMotion` instead of hardcoded values. Reduced-motion behavior and the
+  final animation values are unchanged.
+
 ## 0.4.0
 
 - Added `AtomicDialog`, a neumorphic dialog with a title, message, content,

@@ -169,7 +169,7 @@ class _AtomicTextFieldState extends State<AtomicTextField> {
       ),
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(end: _focused ? 1 : 0),
-        duration: _motionDuration(context, const Duration(milliseconds: 180)),
+        duration: AtomicMotion.resolve(context, atomicTheme.motion.fast),
         builder: (context, focusStrength, child) {
           return CustomPaint(
             painter: _InsetShadowPainter(
@@ -262,11 +262,6 @@ class _AtomicTextFieldState extends State<AtomicTextField> {
       ),
     );
   }
-}
-
-Duration _motionDuration(BuildContext context, Duration duration) {
-  final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-  return reduceMotion ? Duration.zero : duration;
 }
 
 class _InsetShadowPainter extends CustomPainter {

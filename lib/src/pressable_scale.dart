@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'atomic_theme.dart';
+
 /// Scales its child down while the child is pressed.
 ///
 /// The wrapper is a gesture target, so wrap non-interactive content such as a
@@ -20,12 +22,14 @@ class PressableScale extends StatefulWidget {
     required this.child,
     this.onPressed,
     this.pressedScale = 0.97,
-    this.duration = const Duration(milliseconds: 120),
+    Duration? duration,
     this.semanticLabel,
   }) : assert(
          pressedScale > 0 && pressedScale <= 1,
          'pressedScale must be in (0, 1]',
-       );
+       ),
+       _duration = duration,
+       _followsTheme = duration == null;
 
   /// Widget shown inside the wrapper.
   final Widget child;
@@ -36,8 +40,14 @@ class PressableScale extends StatefulWidget {
   /// Scale applied while the child is pressed.
   final double pressedScale;
 
+  final Duration? _duration;
+  final bool _followsTheme;
+
   /// Duration of the scale animation.
-  final Duration duration;
+  ///
+  /// When none was passed, the widget follows [AtomicMotion.fast] of the
+  /// ambient [AtomicTheme].
+  Duration get duration => _duration ?? AtomicMotion.defaultFast;
 
   /// Semantic label announced for the wrapper.
   final String? semanticLabel;
@@ -76,7 +86,9 @@ class _PressableScaleState extends State<PressableScale> {
 
   @override
   Widget build(BuildContext context) {
+    final motion = AtomicTheme.of(context).motion;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final duration = widget._followsTheme ? motion.fast : widget.duration;
     final enabled = widget.onPressed != null;
     final scale = _pressed && !reduceMotion ? widget.pressedScale : 1.0;
     final content = Focus(
@@ -96,8 +108,8 @@ class _PressableScaleState extends State<PressableScale> {
         onTap: widget.onPressed,
         child: AnimatedScale(
           scale: scale,
-          duration: reduceMotion ? Duration.zero : widget.duration,
-          curve: Curves.easeOut,
+          duration: reduceMotion ? Duration.zero : duration,
+          curve: motion.standard,
           child: widget.child,
         ),
       ),

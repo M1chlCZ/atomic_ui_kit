@@ -9,6 +9,21 @@ Widget host(Widget child, {List<ThemeExtension<dynamic>>? extensions}) {
   );
 }
 
+Widget motionHost(
+  Widget child, {
+  List<ThemeExtension<dynamic>>? extensions,
+  bool reduceMotion = false,
+}) {
+  return MaterialApp(
+    theme: ThemeData(extensions: extensions),
+    builder: (context, app) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+      child: app!,
+    ),
+    home: Scaffold(body: Center(child: child)),
+  );
+}
+
 BoxDecoration outerDecoration(WidgetTester tester, Type type) {
   final container = tester.widget<Container>(
     find
@@ -29,6 +44,83 @@ Color materialColor(WidgetTester tester, Type type) {
 }
 
 void main() {
+  group('AtomicMotion', () {
+    test('defaults define the shared motion scale', () {
+      const motion = AtomicMotion();
+
+      expect(motion.fast, const Duration(milliseconds: 120));
+      expect(motion.normal, const Duration(milliseconds: 200));
+      expect(motion.slow, const Duration(milliseconds: 400));
+      expect(motion.standard, Curves.easeOutCubic);
+      expect(motion.emphasized, Curves.easeInOutCubicEmphasized);
+      expect(AtomicMotion.defaultFast, motion.fast);
+      expect(AtomicMotion.defaultNormal, motion.normal);
+      expect(AtomicMotion.defaultSlow, motion.slow);
+      expect(AtomicMotion.defaultStandard, motion.standard);
+      expect(AtomicMotion.defaultEmphasized, motion.emphasized);
+    });
+
+    test('copyWith replaces single values', () {
+      const motion = AtomicMotion();
+      final copy = motion.copyWith(
+        fast: const Duration(milliseconds: 90),
+        emphasized: Curves.easeIn,
+      );
+
+      expect(copy.fast, const Duration(milliseconds: 90));
+      expect(copy.normal, motion.normal);
+      expect(copy.slow, motion.slow);
+      expect(copy.standard, motion.standard);
+      expect(copy.emphasized, Curves.easeIn);
+      expect(motion.copyWith(), motion);
+    });
+
+    test('equality is structural and matches hashCode', () {
+      const a = AtomicMotion(fast: Duration(milliseconds: 100));
+      const b = AtomicMotion(fast: Duration(milliseconds: 100));
+      const c = AtomicMotion(fast: Duration(milliseconds: 200));
+
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(c));
+      expect(a, isNot(const AtomicMotion()));
+    });
+
+    test('lerp interpolates durations and picks the nearer curve', () {
+      const a = AtomicMotion(
+        fast: Duration(milliseconds: 100),
+        normal: Duration(milliseconds: 200),
+        slow: Duration(milliseconds: 300),
+        standard: Curves.linear,
+        emphasized: Curves.easeIn,
+      );
+      const b = AtomicMotion(
+        fast: Duration(milliseconds: 200),
+        normal: Duration(milliseconds: 400),
+        slow: Duration(milliseconds: 600),
+        standard: Curves.easeOut,
+        emphasized: Curves.decelerate,
+      );
+
+      final low = a.lerp(b, 0.4);
+      expect(low.fast, const Duration(milliseconds: 140));
+      expect(low.normal, const Duration(milliseconds: 280));
+      expect(low.slow, const Duration(milliseconds: 420));
+      expect(low.standard, Curves.linear);
+      expect(low.emphasized, Curves.easeIn);
+
+      final high = a.lerp(b, 0.6);
+      expect(high.fast, const Duration(milliseconds: 160));
+      expect(high.normal, const Duration(milliseconds: 320));
+      expect(high.slow, const Duration(milliseconds: 480));
+      expect(high.standard, Curves.easeOut);
+      expect(high.emphasized, Curves.decelerate);
+
+      expect(a.lerp(b, 0), a);
+      expect(a.lerp(b, 1), b);
+    });
+  });
+
   group('AtomicTheme', () {
     test('defaults match the previous neu defaults', () {
       const theme = AtomicTheme();
@@ -48,6 +140,7 @@ void main() {
       );
       expect(AtomicTheme.defaultDepth, 1.0);
       expect(AtomicTheme.defaultRadius, 4.0);
+      expect(theme.motion, const AtomicMotion());
     });
 
     test('buildShadows reproduces the previous default shadows', () {
@@ -114,6 +207,14 @@ void main() {
       expect(original.copyWith(), original);
     });
 
+    test('copyWith replaces the motion tokens', () {
+      const theme = AtomicTheme();
+      const motion = AtomicMotion(fast: Duration(milliseconds: 90));
+
+      expect(theme.copyWith(motion: motion).motion, motion);
+      expect(theme.copyWith().motion, const AtomicMotion());
+    });
+
     test('equality is structural and matches hashCode', () {
       const a = AtomicTheme(baseColor: Colors.red, depth: 2, radius: 8);
       const b = AtomicTheme(baseColor: Colors.red, depth: 2, radius: 8);
@@ -125,6 +226,17 @@ void main() {
       expect(
         a,
         isNot(const AtomicTheme(baseColor: Colors.red, depth: 2, radius: 9)),
+      );
+      expect(
+        a,
+        isNot(
+          const AtomicTheme(
+            baseColor: Colors.red,
+            depth: 2,
+            radius: 8,
+            motion: AtomicMotion(fast: Duration(milliseconds: 90)),
+          ),
+        ),
       );
     });
 
@@ -150,6 +262,18 @@ void main() {
       expect(mid.darkShadow, Color.lerp(Colors.black, Colors.white, 0.5));
       expect(mid.depth, 2);
       expect(mid.radius, 5);
+    });
+
+    test('lerp interpolates the motion tokens', () {
+      const a = AtomicTheme(
+        motion: AtomicMotion(fast: Duration(milliseconds: 100)),
+      );
+      const b = AtomicTheme(
+        motion: AtomicMotion(fast: Duration(milliseconds: 200)),
+      );
+
+      final mid = a.lerp(b, 0.5);
+      expect(mid.motion.fast, const Duration(milliseconds: 150));
     });
 
     test('lerp returns this for a null extension', () {
@@ -353,6 +477,90 @@ void main() {
       expect(decoration.boxShadow, const [custom]);
       expect(decoration.color, Colors.blue);
       expect(decoration.borderRadius, BorderRadius.circular(8));
+    });
+  });
+
+  group('motion resolution in widgets', () {
+    double listScale(WidgetTester tester) {
+      return tester
+          .widgetList<Transform>(
+            find.descendant(
+              of: find.byType(AnimatedListItem),
+              matching: find.byType(Transform),
+            ),
+          )
+          .last
+          .transform
+          .entry(0, 0);
+    }
+
+    testWidgets('AnimatedListItem follows the themed motion and settles', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        motionHost(
+          const AnimatedListItem(child: Text('item')),
+          extensions: const [
+            AtomicTheme(
+              motion: AtomicMotion(slow: Duration(milliseconds: 200)),
+            ),
+          ],
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(listScale(tester), greaterThan(0.7));
+      expect(listScale(tester), lessThan(1.0));
+
+      await tester.pumpAndSettle();
+      expect(listScale(tester), closeTo(1.0, 1e-9));
+    });
+
+    testWidgets('controls read the themed duration', (tester) async {
+      await tester.pumpWidget(
+        motionHost(
+          AtomicSegmentedControl<String>(
+            segments: const [
+              AtomicSegment(value: '1D', label: '1D'),
+              AtomicSegment(value: '1W', label: '1W'),
+            ],
+            selected: '1D',
+            onChanged: (_) {},
+          ),
+          extensions: const [
+            AtomicTheme(
+              motion: AtomicMotion(normal: Duration(milliseconds: 250)),
+            ),
+          ],
+        ),
+      );
+
+      final align = tester.widget<AnimatedAlign>(find.byType(AnimatedAlign));
+      expect(align.duration, const Duration(milliseconds: 250));
+    });
+
+    testWidgets('reduced motion keeps the zero duration', (tester) async {
+      await tester.pumpWidget(
+        motionHost(
+          AtomicSegmentedControl<String>(
+            segments: const [
+              AtomicSegment(value: '1D', label: '1D'),
+              AtomicSegment(value: '1W', label: '1W'),
+            ],
+            selected: '1D',
+            onChanged: (_) {},
+          ),
+          reduceMotion: true,
+          extensions: const [
+            AtomicTheme(
+              motion: AtomicMotion(normal: Duration(milliseconds: 250)),
+            ),
+          ],
+        ),
+      );
+
+      final align = tester.widget<AnimatedAlign>(find.byType(AnimatedAlign));
+      expect(align.duration, Duration.zero);
     });
   });
 }
